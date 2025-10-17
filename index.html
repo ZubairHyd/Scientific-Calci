@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scientific Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .display-area::-webkit-scrollbar { height: 4px; }
+        .display-area::-webkit-scrollbar-track { background: #1a202c; }
+        .display-area::-webkit-scrollbar-thumb { background: #4a5568; border-radius: 2px; }
+        .display-area::-webkit-scrollbar-thumb:hover { background: #718096; }
+        .calc-button {
+            transition: all 0.2s ease-in-out;
+            user-select: none;
+            position: relative;
+        }
+        .calc-button:active {
+            transform: scale(0.95);
+            box-shadow: 0 0 15px rgba(251, 146, 60, 0.5);
+        }
+        /* Style for the secondary function text */
+        .secondary-function {
+            position: absolute;
+            top: 4px;
+            left: 6px;
+            font-size: 0.7rem;
+            color: #fbd38d; /* A light orange to indicate it's a shift function */
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        /* Show secondary function text when 2nd is active */
+        .second-active .secondary-function {
+            opacity: 1;
+        }
+        #btn-2nd.active {
+            background-color: #fb923c; /* Orange-400 */
+            color: #1f2937; /* Gray-800 */
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center h-full antialiased p-4">
+    <!-- Main Calculator Body -->
+    <div id="calculator" class="w-full max-w-md mx-auto bg-gray-800 rounded-3xl shadow-2xl p-6 space-y-6">
+        
+        <!-- Display Screen -->
+        <div class="bg-gray-900 rounded-2xl p-4 text-right overflow-hidden relative">
+            <div id="memory-indicator" class="absolute top-2 left-3 text-orange-400 font-bold text-lg hidden">M</div>
+            <div id="expression" class="display-area text-gray-400 text-xl h-8 overflow-x-auto overflow-y-hidden whitespace-nowrap text-right pr-2"></div>
+            <div id="display" class="text-white text-5xl font-bold h-14 flex items-center justify-end pr-2" style="font-variant-numeric: tabular-nums;">0</div>
+        </div>
+
+        <!-- Buttons Grid -->
+        <div id="button-grid" class="grid grid-cols-5 gap-3">
+            <!-- New Row for 2nd, Memory, Ans -->
+            <button id="btn-2nd" class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="2nd">2nd</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="ms">MS</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="mr">MR</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="mc">MC</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="m+">M+</button>
+            
+            <!-- Functions with secondary actions -->
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="sin" data-secondary-value="asin"><span class="secondary-function">sin⁻¹</span>sin</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="cos" data-secondary-value="acos"><span class="secondary-function">cos⁻¹</span>cos</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="tan" data-secondary-value="atan"><span class="secondary-function">tan⁻¹</span>tan</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="^" data-secondary-value="xinv"><span class="secondary-function">x⁻¹</span>x<sup>y</sup></button>
+            <button class="calc-button operator bg-orange-500 hover:bg-orange-400 rounded-xl p-4 text-xl" data-value="backspace">⌫</button>
+
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="log" data-secondary-value="10^x"><span class="secondary-function">10ˣ</span>log</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="ln" data-secondary-value="2^x"><span class="secondary-function">2ˣ</span>ln</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="(">(</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value=")">)</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="sqrt" data-secondary-value="x^2"><span class="secondary-function">x²</span>√</button>
+            
+            <button class="calc-button operator bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl" data-value="clear">C</button>
+            <button class="calc-button operator bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl" data-value="sign">+/-</button>
+            <button class="calc-button operator bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl" data-value="%">%</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="pi">π</button>
+            <button class="calc-button operator bg-orange-500 hover:bg-orange-400 rounded-xl p-4 text-xl" data-value="/">÷</button>
+            
+            <button class="calc-button number bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl" data-value="7">7</button>
+            <button class="calc-button number bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl" data-value="8">8</button>
+            <button class="calc-button number bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl" data-value="9">9</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="e">e</button>
+            <button class="calc-button operator bg-orange-500 hover:bg-orange-400 rounded-xl p-4 text-xl" data-value="*">×</button>
+            
+            <button class="calc-button number bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl" data-value="4">4</button>
+            <button class="calc-button number bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl" data-value="5">5</button>
+            <button class="calc-button number bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl" data-value="6">6</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="!">n!</button>
+            <button class="calc-button operator bg-orange-500 hover:bg-orange-400 rounded-xl p-4 text-xl" data-value="-">−</button>
+
+            <button class="calc-button number bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl" data-value="1">1</button>
+            <button class="calc-button number bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl" data-value="2">2</button>
+            <button class="calc-button number bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl" data-value="3">3</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="deg">deg</button>
+            <button class="calc-button operator bg-orange-500 hover:bg-orange-400 rounded-xl p-4 text-xl" data-value="+">+</button>
+
+            <button class="calc-button number bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl col-span-2" data-value="0">0</button>
+            <button class="calc-button number bg-gray-600 hover:bg-gray-500 rounded-xl p-4 text-xl" data-value=".">.</button>
+            <button class="calc-button special-function bg-gray-700 hover:bg-gray-600 rounded-xl p-4 text-xl" data-value="ans">Ans</button>
+            <button class="calc-button equals bg-orange-500 hover:bg-orange-400 rounded-xl p-4 text-xl" data-value="=">=</button>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const display = document.getElementById('display');
+            const expressionDisplay = document.getElementById('expression');
+            const buttons = document.querySelectorAll('.calc-button');
+            const buttonGrid = document.getElementById('button-grid');
+            const btn2nd = document.getElementById('btn-2nd');
+            const memoryIndicator = document.getElementById('memory-indicator');
+
+            let currentInput = '0';
+            let expression = '';
+            let isResult = false;
+            let angleMode = 'deg';
+            let isSecondActive = false;
+            let memory = 0;
+            let lastAnswer = 0;
+
+            const updateDisplay = () => {
+                try {
+                    const [integerPart, decimalPart] = currentInput.split('.');
+                    const formattedIntegerPart = BigInt(integerPart).toLocaleString('en-US');
+                    display.textContent = decimalPart !== undefined ? `${formattedIntegerPart}.${decimalPart}` : formattedIntegerPart;
+                } catch (e) {
+                     display.textContent = currentInput;
+                }
+                
+                if (display.textContent.length > 9) {
+                    display.classList.add('text-3xl'); display.classList.remove('text-5xl');
+                } else {
+                    display.classList.add('text-5xl'); display.classList.remove('text-3xl');
+                }
+                
+                expressionDisplay.textContent = expression.replace(/\*/g, '×').replace(/\//g, '÷');
+                expressionDisplay.scrollLeft = expressionDisplay.scrollWidth;
+                
+                memoryIndicator.classList.toggle('hidden', memory === 0);
+            };
+
+            const factorial = (n) => {
+                if (n < 0 || n !== Math.floor(n)) return NaN;
+                if (n > 170) return Infinity; // Prevent performance issues
+                if (n === 0) return 1;
+                let result = 1;
+                for (let i = 2; i <= n; i++) result *= i;
+                return result;
+            };
+
+            const calculate = () => {
+                if (expression.trim() === '') return;
+                try {
+                    let evalExpression = expression;
+                    
+                    // Inverse trig functions
+                    evalExpression = evalExpression.replace(/asin\(([^)]+)\)/g, (match, val) => {
+                        return angleMode === 'deg' ? `(Math.asin(${val}) * 180 / Math.PI)` : `Math.asin(${val})`;
+                    });
+                    evalExpression = evalExpression.replace(/acos\(([^)]+)\)/g, (match, val) => {
+                        return angleMode === 'deg' ? `(Math.acos(${val}) * 180 / Math.PI)` : `Math.acos(${val})`;
+                    });
+                     evalExpression = evalExpression.replace(/atan\(([^)]+)\)/g, (match, val) => {
+                        return angleMode === 'deg' ? `(Math.atan(${val}) * 180 / Math.PI)` : `Math.atan(${val})`;
+                    });
+
+                    // Standard trig functions
+                    evalExpression = evalExpression.replace(/sin\(([^)]+)\)/g, (match, val) => angleMode === 'deg' ? `Math.sin(${val} * Math.PI / 180)` : `Math.sin(${val})`);
+                    evalExpression = evalExpression.replace(/cos\(([^)]+)\)/g, (match, val) => angleMode === 'deg' ? `Math.cos(${val} * Math.PI / 180)` : `Math.cos(${val})`);
+                    evalExpression = evalExpression.replace(/tan\(([^)]+)\)/g, (match, val) => {
+                        if (angleMode === 'deg' && parseFloat(val) % 180 === 90) return 'Infinity'; // Handle tan(90)
+                        return angleMode === 'deg' ? `Math.tan(${val} * Math.PI / 180)` : `Math.tan(${val})`
+                    });
+                    
+                    // Other functions
+                    evalExpression = evalExpression.replace(/log\(([^)]+)\)/g, 'Math.log10($1)');
+                    evalExpression = evalExpression.replace(/ln\(([^)]+)\)/g, 'Math.log($1)');
+                    evalExpression = evalExpression.replace(/sqrt\(([^)]+)\)/g, 'Math.sqrt($1)');
+                    evalExpression = evalExpression.replace(/\^/g, '**');
+                    evalExpression = evalExpression.replace(/π/g, 'Math.PI');
+                    evalExpression = evalExpression.replace(/e/g, 'Math.E');
+                    evalExpression = evalExpression.replace(/Ans/g, lastAnswer);
+                    evalExpression = evalExpression.replace(/(\d+(\.\d+)?)%/g, '($1/100)');
+                    evalExpression = evalExpression.replace(/(\d+)!/g, (match, num) => factorial(parseInt(num)));
+
+                    const result = new Function('return ' + evalExpression)();
+                    
+                    if (isNaN(result) || !isFinite(result)) {
+                        currentInput = 'Error';
+                        expression = '';
+                    } else {
+                       lastAnswer = result;
+                       currentInput = parseFloat(result.toPrecision(15)).toString(); 
+                       expression = currentInput;
+                    }
+                    isResult = true;
+
+                } catch (error) {
+                    currentInput = 'Error';
+                    expression = '';
+                    isResult = true;
+                }
+                updateDisplay();
+            };
+            
+            const toggleSecond = () => {
+                isSecondActive = !isSecondActive;
+                buttonGrid.classList.toggle('second-active');
+                btn2nd.classList.toggle('active', isSecondActive);
+            };
+            
+            const handleInput = (value, type, secondaryValue) => {
+                 if (isSecondActive && secondaryValue) {
+                    value = secondaryValue;
+                    type = 'special-function'; // All secondary functions are special
+                 }
+                 
+                if (currentInput === 'Error' || currentInput === 'Infinity') {
+                    currentInput = '0'; expression = '';
+                }
+
+                if (isResult && type !== 'operator' && value !== '%' && value !== 'm+') {
+                    currentInput = '0'; expression = ''; isResult = false;
+                }
+
+                switch (type) {
+                    case 'number':
+                        if (currentInput === '0' && value !== '.') { currentInput = value; } 
+                        else if (value === '.' && currentInput.includes('.')) { return; } 
+                        else { currentInput += value; }
+                        if (isResult) { expression = currentInput; isResult = false; } 
+                        else { expression += value; }
+                        break;
+
+                    case 'operator':
+                        isResult = false;
+                        switch (value) {
+                            case 'clear': currentInput = '0'; expression = ''; break;
+                            case 'backspace':
+                                if (expression.length > 0) {
+                                    expression = expression.slice(0, -1);
+                                    const operatorsAndParens = /[\+\-\*\/%\^\(\)]/;
+                                    const numbers = expression.split(operatorsAndParens).filter(Boolean);
+                                    currentInput = numbers.pop() || '0';
+                                } else { currentInput = '0'; }
+                                break;
+                            case 'sign':
+                                if (currentInput !== '0') {
+                                    const match = expression.match(/(-?\d+(\.\d+)?)$/);
+                                    if (match) {
+                                        const lastNumStr = match[0];
+                                        const lastNumPos = expression.length - lastNumStr.length;
+                                        if(lastNumStr.startsWith('-')){
+                                            expression = expression.substring(0, lastNumPos) + lastNumStr.substring(1);
+                                        } else {
+                                             expression = expression.substring(0, lastNumPos) + '-' + lastNumStr;
+                                        }
+                                        currentInput = currentInput.startsWith('-') ? currentInput.substring(1) : '-' + currentInput;
+                                    }
+                                }
+                                break;
+                             case '%': expression += '%'; currentInput = '0'; break;
+                            default: // +, -, *, /
+                                if (expression === '' && currentInput !== '0') expression = currentInput;
+                                const lastChar = expression.slice(-1);
+                                const isOperator = ['+', '-', '*', '/'].includes(lastChar);
+                                if (isOperator) { expression = expression.slice(0, -1) + value; } 
+                                else if (expression !== '') { expression += value; }
+                                currentInput = '0';
+                                break;
+                        }
+                        break;
+
+                    case 'special-function':
+                        isResult = false;
+                        switch(value) {
+                            case '2nd': toggleSecond(); return;
+                            case 'deg':
+                                angleMode = angleMode === 'deg' ? 'rad' : 'deg';
+                                document.querySelector('[data-value="deg"]').textContent = angleMode;
+                                return;
+                            case 'sin': case 'cos': case 'tan': case 'log': case 'ln': case 'sqrt':
+                            case 'asin': case 'acos': case 'atan':
+                                expression += `${value}(`; break;
+                            case 'pi': expression += 'π'; currentInput = Math.PI.toString(); break;
+                            case 'e': expression += 'e'; currentInput = Math.E.toString(); break;
+                            case '!': expression += '!'; break;
+                            case '^': expression += '^'; currentInput = '0'; break;
+                            case 'x^2': expression += '**2'; break;
+                            case 'xinv': expression = `(1/(${expression}))`; break;
+                            case '10^x': expression += '10**'; break;
+                            case '2^x': expression += '2**'; break;
+                            case 'ans': expression += 'Ans'; currentInput = lastAnswer.toString(); break;
+                            case 'ms': memory = parseFloat(currentInput) || 0; break;
+                            case 'mr': expression += memory; currentInput = memory.toString(); break;
+                            case 'mc': memory = 0; break;
+                            case 'm+': memory += parseFloat(currentInput) || 0; break;
+                            default: expression += value; break;
+                        }
+                        break;
+                    
+                    case 'equals':
+                        if (expression) calculate();
+                        break;
+                }
+                
+                if (isSecondActive && value !== '2nd') toggleSecond();
+                updateDisplay();
+            };
+
+            buttons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const value = button.dataset.value;
+                    const secondaryValue = button.dataset.secondaryValue;
+                    const type = button.classList.contains('number') ? 'number' :
+                                 button.classList.contains('operator') ? 'operator' :
+                                 button.classList.contains('equals') ? 'equals' : 'special-function';
+                    handleInput(value, type, secondaryValue);
+                });
+            });
+
+            updateDisplay();
+        });
+    </script>
+</body>
+</html>
+
+d
